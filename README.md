@@ -27,6 +27,21 @@ PostgreSQL, and pgvector.
 - Knowledge-grounded answer evaluation
 - Structured error handling and safe UI messages
 
+## How It Works
+
+KnowledgeHub is a classic **two-step RAG** pipeline, which is where the
+repository name comes from:
+
+1. **Retrieve** — the question is embedded with Ollama and the top-k most
+   similar chunks (default 5) are fetched from PostgreSQL / pgvector.
+2. **Generate** — the retrieved chunks are placed into the prompt as context,
+   and the Ollama chat model streams an answer grounded in them, with the
+   source documents shown alongside.
+
+Documents are ingested once beforehand: parsed, split into overlapping chunks
+(800 characters, 120 overlap by default), embedded, and stored with a SHA-256
+document ID so the same file is never embedded twice.
+
 ## Architecture
 
 ```text
