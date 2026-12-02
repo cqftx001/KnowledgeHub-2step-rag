@@ -25,6 +25,7 @@ PostgreSQL, and pgvector.
 - Q&A, summary, and concept explanation modes
 - AI-generated technical interview questions
 - Knowledge-grounded answer evaluation
+- Retrieval and answer-quality evaluation harness (golden set, Hit@k, MRR, LLM judge)
 - Structured error handling and safe UI messages
 
 ## How It Works
@@ -75,6 +76,7 @@ app/
   database/          # pgvector store
   prompts/           # RAG and interview prompts
   core/              # settings, logging, validation, exceptions
+evaluation/          # golden set, corpus, metrics and the eval CLI
 tests/
 ```
 
@@ -117,3 +119,16 @@ All settings use the `KNOWLEDGEHUB_` prefix; see `.env.example` for the full lis
 ```bash
 pytest
 ```
+
+### Evaluate retrieval and answers
+
+A labeled golden set (49 questions over a fixed 10-document corpus) and a
+reproducible script measure Hit@k, Recall@k and MRR for dense, BM25 and hybrid
+retrieval, and optionally answer faithfulness with an LLM judge:
+
+```bash
+python -m evaluation.run_eval
+```
+
+See [evaluation/README.md](./evaluation/README.md) for the metrics, the
+labeling scheme and the limitations.

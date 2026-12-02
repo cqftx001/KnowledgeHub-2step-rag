@@ -21,3 +21,5 @@ htmlcov/
 # Uploaded user documents
 data/uploads/*
 !data/uploads/.gitkeep
+# Evaluation outputs
+evaluation/results/
