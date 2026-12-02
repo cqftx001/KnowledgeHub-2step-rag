@@ -30,18 +30,75 @@ PostgreSQL, and pgvector.
 ## Architecture
 
 ```text
-Streamlit UI
+Streamlit UI (Knowledge Base · Chat · Interview pages)
     |
-Application Services
+Application Services (knowledge base · RAG · interview)
     |
-Document Parser / Ollama / PGVector
+Document Parser / Ollama (chat + embeddings) / PGVector store
     |
 PostgreSQL + pgvector
+```
 
 ## Tech Stack
 
-- Streamlit
-- LangChain
-- Ollama
-- PostgreSQL
-- pgvector
+- Python 3.12, Streamlit
+- LangChain (`langchain-core`, `langchain-ollama`, `langchain-postgres`)
+- Ollama (default chat model `qwen3:8b`, embedding model `qwen3-embedding:8b`)
+- PostgreSQL + pgvector
+- pypdf, pydantic-settings, SQLAlchemy / psycopg 3
+- pytest, ruff
+
+## Project Structure
+
+```text
+app/
+  main.py            # Streamlit entry point
+  pages/             # Knowledge Base, Chat, Interview pages
+  services/          # knowledge base ingestion, RAG, interview logic
+  parser/            # TXT / Markdown / PDF parsing
+  providers/ollama/  # chat and embedding model providers
+  database/          # pgvector store
+  prompts/           # RAG and interview prompts
+  core/              # settings, logging, validation, exceptions
+tests/
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3.12+
+- [Ollama](https://ollama.com) running locally
+- PostgreSQL with the pgvector extension
+
+### 1. Pull the Ollama models
+
+```bash
+ollama pull qwen3:8b
+ollama pull qwen3-embedding:8b
+```
+
+### 2. Start PostgreSQL with pgvector
+
+```bash
+docker run -d --name knowledgehub-db \
+  -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=knowledgehub \
+  -p 5432:5432 pgvector/pgvector:pg16
+```
+
+### 3. Configure and run
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+cp .env.example .env   # adjust models, database URL, chunking, top-k
+streamlit run app/main.py
+```
+
+All settings use the `KNOWLEDGEHUB_` prefix; see `.env.example` for the full list.
+
+### Run tests
+
+```bash
+pytest
+```
